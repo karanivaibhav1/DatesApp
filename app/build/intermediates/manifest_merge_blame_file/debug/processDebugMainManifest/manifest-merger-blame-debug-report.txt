@@ -1,0 +1,77 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.family.dates"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="33"
+9        android:targetSdkVersion="36" />
+10
+11    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+11-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:2:5-77
+11-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:2:22-74
+12    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+12-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:3:5-78
+12-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:3:22-76
+13    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+13-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:4:5-105
+13-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:4:22-71
+14    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+14-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:5:5-81
+14-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:5:22-78
+15
+16    <application
+16-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:6:5-22:19
+17        android:debuggable="true"
+18        android:extractNativeLibs="false"
+19        android:icon="@drawable/ic_cake"
+19-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:6:40-72
+20        android:label="Dates"
+20-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:6:18-39
+21        android:testOnly="true"
+22        android:theme="@android:style/Theme.DeviceDefault.DayNight" >
+22-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:7:9-68
+23        <activity
+23-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:8:9-13:20
+24            android:name="com.family.dates.MainActivity"
+24-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:8:19-47
+25            android:exported="true" >
+25-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:8:48-71
+26            <intent-filter>
+26-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:9:13-12:29
+27                <action android:name="android.intent.action.MAIN" />
+27-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:10:17-69
+27-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:10:25-66
+28
+29                <category android:name="android.intent.category.LAUNCHER" />
+29-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:11:17-77
+29-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:11:27-74
+30            </intent-filter>
+31        </activity>
+32
+33        <receiver
+33-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:14:9-21:20
+34            android:name="com.family.dates.DailyReceiver"
+34-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:14:19-48
+35            android:exported="true" >
+35-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:14:49-72
+36            <intent-filter>
+36-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:15:13-20:29
+37                <action android:name="android.intent.action.BOOT_COMPLETED" />
+37-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:16:17-79
+37-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:16:25-76
+38                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+38-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:17:17-84
+38-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:17:25-81
+39                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+39-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:18:17-81
+39-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:18:25-78
+40                <action android:name="android.intent.action.TIME_SET" />
+40-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:19:17-73
+40-->C:\Users\Vaibhav Karani\Desktop\Dates\Dates\app\src\main\AndroidManifest.xml:19:25-70
+41            </intent-filter>
+42        </receiver>
+43    </application>
+44
+45</manifest>
