@@ -41,8 +41,8 @@ fun notifyToday(context: Context) {
         it.day == today.dayOfMonth && it.month == today.monthValue
     }
     if (entries.isEmpty()) return
-    val (remember, wish) = entries.partition { it.type == "Remembrance" }
-    fun line(entry: Entry) = "${entry.name} (${entry.type})" +
+    val (remember, wish) = entries.partition { it.type == EntryType.REMEMBRANCE }
+    fun line(entry: Entry) = "${entry.name} (${entry.type.label})" +
         if (entry.review) " - check first" else ""
     var text = wish.joinToString("\n", transform = ::line)
     if (remember.isNotEmpty())

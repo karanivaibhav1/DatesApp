@@ -10,10 +10,15 @@ import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.util.Log
 import android.widget.*
+import org.json.JSONException
+import java.io.IOException
+import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.MonthDay
 
+private const val TAG = "DatesApp"
 private const val IMPORT = 1
 private const val BACKUP = 2
 private const val RESTORE = 3
@@ -99,8 +104,9 @@ class MainActivity : Activity() {
         val month = field("Month (1-12)", entry?.month?.toString() ?: "")
         val year = field("Year (optional)", entry?.year?.toString() ?: "")
         val type = Spinner(this)
-        type.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, TYPES)
-        type.setSelection(TYPES.indexOf(entry?.type).coerceAtLeast(0))
+        val typeLabels = EntryType.entries.map { it.label }
+        type.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, typeLabels)
+        type.setSelection(EntryType.entries.indexOf(entry?.type).coerceAtLeast(0))
         box.addView(type)
         val review = CheckBox(this).apply { text = "Needs review"; isChecked = entry?.review == true }
         box.addView(review)
@@ -111,13 +117,25 @@ class MainActivity : Activity() {
             .setPositiveButton("Save") { _, _ ->
                 val parsedDay = day.text.toString().toIntOrNull() ?: 0
                 val parsedMonth = month.text.toString().toIntOrNull() ?: 0
+                val rawYear = year.text.toString().trim()
+                val parsedYear = rawYear.toIntOrNull()
+                val invalidYear = rawYear.isNotEmpty() && (parsedYear == null || parsedYear !in 1..9999)
                 if (name.text.isBlank() || runCatching { MonthDay.of(parsedMonth, parsedDay) }.isFailure) {
                     toast("Not saved: check name, day and month")
+                } else if (invalidYear) {
+                    toast("Not saved: year must be a number between 1 and 9999")
                 } else {
-                    val updated = Entry(name.text.toString().trim(), parsedDay, parsedMonth,
-                        year.text.toString().toIntOrNull(),
-                        type.selectedItem as String, review.isChecked)
-                    val index = all.indexOfFirst { it === entry }
+                    val selectedType = EntryType.entries[type.selectedItemPosition]
+                    val updated = Entry(
+                        name = name.text.toString().trim(),
+                        day = parsedDay,
+                        month = parsedMonth,
+                        year = parsedYear,
+                        type = selectedType,
+                        review = review.isChecked,
+                        id = entry?.id ?: java.util.UUID.randomUUID().toString()
+                    )
+                    val index = if (entry != null) all.indexOfFirst { it.id == entry.id } else -1
                     if (index >= 0) all[index] = updated else all.add(updated)
                     commit()
                 }
@@ -125,8 +143,12 @@ class MainActivity : Activity() {
             .setNegativeButton("Cancel", null)
         if (entry != null) dialog.setNeutralButton("Delete") { _, _ ->
             confirm("Delete ${entry.name}?") {
-                all.removeAt(all.indexOfFirst { it === entry })
-                commit()
+                val removed = all.removeAll { it.id == entry.id }
+                if (removed) {
+                    commit()
+                } else {
+                    toast("Entry was already removed")
+                }
             }
         }
         dialog.show()
@@ -155,19 +177,23 @@ class MainActivity : Activity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        val uri: Uri = data?.data ?: return
+        super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK) return
+        val uri: Uri = data?.data ?: return
         try {
             if (requestCode == BACKUP) {
-                contentResolver.openOutputStream(uri, "wt")!!.use {
-                    it.write(Store.toJson(all).toByteArray())
-                }
+                val stream = contentResolver.openOutputStream(uri, "wt")
+                    ?: throw IOException("Unable to open output stream for $uri")
+                stream.use { it.write(Store.toJson(all).toByteArray()) }
                 toast("Backup saved")
                 return
             }
-            val text = contentResolver.openInputStream(uri)!!.use { it.reader().readText() }
+            val stream = contentResolver.openInputStream(uri)
+                ?: throw IOException("Unable to open input stream for $uri")
+            val text = stream.use { it.reader().readText() }
             if (requestCode == IMPORT) {
-                val imported = Store.parseIcs(text).filter { it !in all }
+                val existingKeys = all.map { it.duplicateKey() }.toSet()
+                val imported = Store.parseIcs(text).filter { it.duplicateKey() !in existingKeys }
                 all.addAll(imported)
                 commit()
                 toast("Added ${imported.size} entries")
@@ -178,8 +204,21 @@ class MainActivity : Activity() {
                     commit()
                 }
             }
-        } catch (exception: Exception) {
+        } catch (exception: JSONException) {
+            Log.e(TAG, "Invalid JSON in file", exception)
+            toast("Invalid backup file format")
+        } catch (exception: IllegalArgumentException) {
+            Log.e(TAG, "Invalid entry data in file", exception)
+            toast(exception.message ?: "Invalid data in file")
+        } catch (exception: DateTimeException) {
+            Log.e(TAG, "Invalid date in file", exception)
+            toast("Invalid date found in file")
+        } catch (exception: IOException) {
+            Log.e(TAG, "File I/O failed", exception)
             toast("Could not read or write that file")
+        } catch (exception: Exception) {
+            Log.e(TAG, "Unexpected file error", exception)
+            toast("Could not process that file")
         }
     }
 }
