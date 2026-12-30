@@ -32,14 +32,14 @@ A small personal Android app for remembering birthdays, anniversaries and rememb
 
 ## Using the app
 
-| Button | What it does |
-|---|---|
-| Add | Creates a new entry |
-| Import | Adds entries from an `.ics` file made for this app |
-| Back up | Saves all entries to a `.json` file |
-| Restore | Replaces all entries with those in a backup |
+| Button            | What it does                                                         |
+|-------------------|----------------------------------------------------------------------|
+| Add               | Creates a new entry                                                  |
+| Import            | Adds entries from an `.ics` file made for this app                   |
+| Back up           | Saves all entries to a `.json` file                                  |
+| Restore           | Replaces all entries with those in a backup                          |
 | Test notification | Shows today's notification now (nothing if there are no dates today) |
-| Sound | Opens the notification settings |
+| Sound             | Opens the notification settings                                      |
 
 Tap an entry to edit or delete it.
 
@@ -54,6 +54,24 @@ var next = LocalDate.now().atTime(0, 10).atZone(ZoneId.systemDefault())
 ```
 
 After changing it, run the app again and open it once so the alarm is rescheduled. If the phone uses Bedtime or Do Not Disturb mode at night, the notification may arrive silently.
+
+## Importing from `.ics`
+
+Each event in the `.ics` file should be a `VEVENT` block with:
+
+- `DTSTART;VALUE=DATE:YYYYMMDD` — date of the event (only month and day are used for recurring reminders)
+- `SUMMARY:<Type>: <Name>` — where `<Type>` is one of `Birthday`, `Anniversary`, `Remembrance`, or `Occasion` (defaults to `Occasion` if unrecognized)
+- `DESCRIPTION:<text ending with 4-digit year>` *(optional)* — original year, if known
+
+Example:
+
+```ics
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20260514
+SUMMARY:Birthday: Jane Doe
+DESCRIPTION:Born 1990
+END:VEVENT
+```
 
 ## Privacy
 
