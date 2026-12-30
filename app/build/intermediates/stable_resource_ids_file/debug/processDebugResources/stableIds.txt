@@ -1,1 +1,0 @@
-com.family.dates:drawable/ic_cake = 0x7f010000

@@ -1,0 +1,8 @@
+.gradle/
+.idea/
+build/
+app/build/
+local.properties
+*.iml
+*.ics
+dates-backup-*.json
