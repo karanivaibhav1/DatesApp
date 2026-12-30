@@ -1,7 +1,6 @@
 package com.family.dates
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -26,7 +25,7 @@ class MainActivity : Activity() {
     private lateinit var reviewOnly: CheckBox
     private lateinit var adapter: ArrayAdapter<String>
 
-	override fun onCreate(state: Bundle?) {
+    override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         all = Store.load(this)
         createChannel(this)
@@ -38,12 +37,12 @@ class MainActivity : Activity() {
             fitsSystemWindows = true
         }
         fun row(vararg buttons: Pair<String, () -> Unit>) {
-            val r = LinearLayout(this)
+            val buttonRow = LinearLayout(this)
             buttons.forEach { (title, action) ->
-                r.addView(Button(this).apply { text = title; setOnClickListener { action() } },
+                buttonRow.addView(Button(this).apply { text = title; setOnClickListener { action() } },
                     LinearLayout.LayoutParams(0, -2, 1f))
             }
-            root.addView(r)
+            root.addView(buttonRow)
         }
         row("Add" to { edit(null) }, "Import" to { pick(IMPORT) },
             "Back up" to { pick(BACKUP) }, "Restore" to { pick(RESTORE) })
@@ -51,9 +50,9 @@ class MainActivity : Activity() {
 
         search = EditText(this).apply { hint = "Search name" }
         search.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) = refresh()
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(editable: Editable?) = refresh()
+            override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {}
         })
         root.addView(search)
         reviewOnly = CheckBox(this).apply {
@@ -65,7 +64,7 @@ class MainActivity : Activity() {
         adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, mutableListOf<String>())
         val listView = ListView(this)
         listView.adapter = adapter
-        listView.setOnItemClickListener { _, _, i, _ -> edit(shown[i]) }
+        listView.setOnItemClickListener { _, _, position, _ -> edit(shown[position]) }
         root.addView(listView, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
         refresh()
@@ -110,16 +109,16 @@ class MainActivity : Activity() {
             .setTitle(if (entry == null) "Add date" else "Edit date")
             .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton("Save") { _, _ ->
-                val d = day.text.toString().toIntOrNull() ?: 0
-                val m = month.text.toString().toIntOrNull() ?: 0
-                if (name.text.isBlank() || runCatching { MonthDay.of(m, d) }.isFailure) {
+                val parsedDay = day.text.toString().toIntOrNull() ?: 0
+                val parsedMonth = month.text.toString().toIntOrNull() ?: 0
+                if (name.text.isBlank() || runCatching { MonthDay.of(parsedMonth, parsedDay) }.isFailure) {
                     toast("Not saved: check name, day and month")
                 } else {
-                    val new = Entry(name.text.toString().trim(), d, m,
+                    val updated = Entry(name.text.toString().trim(), parsedDay, parsedMonth,
                         year.text.toString().toIntOrNull(),
                         type.selectedItem as String, review.isChecked)
-                    val i = all.indexOfFirst { it === entry }
-                    if (i >= 0) all[i] = new else all.add(new)
+                    val index = all.indexOfFirst { it === entry }
+                    if (index >= 0) all[index] = updated else all.add(updated)
                     commit()
                 }
             }
@@ -147,19 +146,19 @@ class MainActivity : Activity() {
             .putExtra(Settings.EXTRA_CHANNEL_ID, channelId()))
     }
 
-    private fun pick(code: Int) {
-        val intent = if (code == BACKUP)
+    private fun pick(requestCode: Int) {
+        val intent = if (requestCode == BACKUP)
             Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json")
                 .putExtra(Intent.EXTRA_TITLE, "dates-backup-${LocalDate.now()}.json")
         else Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
-        startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE), code)
+        startActivityForResult(intent.addCategory(Intent.CATEGORY_OPENABLE), requestCode)
     }
 
-    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         val uri: Uri = data?.data ?: return
-        if (result != RESULT_OK) return
+        if (resultCode != RESULT_OK) return
         try {
-            if (code == BACKUP) {
+            if (requestCode == BACKUP) {
                 contentResolver.openOutputStream(uri, "wt")!!.use {
                     it.write(Store.toJson(all).toByteArray())
                 }
@@ -167,11 +166,11 @@ class MainActivity : Activity() {
                 return
             }
             val text = contentResolver.openInputStream(uri)!!.use { it.reader().readText() }
-            if (code == IMPORT) {
-                val new = Store.parseIcs(text).filter { it !in all }
-                all.addAll(new)
+            if (requestCode == IMPORT) {
+                val imported = Store.parseIcs(text).filter { it !in all }
+                all.addAll(imported)
                 commit()
-                toast("Added ${new.size} entries")
+                toast("Added ${imported.size} entries")
             } else {
                 val restored = Store.parse(text)
                 confirm("Replace everything with ${restored.size} entries from this backup?") {
@@ -179,7 +178,7 @@ class MainActivity : Activity() {
                     commit()
                 }
             }
-        } catch (e: Exception) {
+        } catch (exception: Exception) {
             toast("Could not read or write that file")
         }
     }

@@ -16,28 +16,41 @@ data class Entry(
 }
 
 object Store {
-    private fun file(c: Context) = File(c.filesDir, "dates.json")
+    private fun file(context: Context) = File(context.filesDir, "dates.json")
 
-    fun load(c: Context): MutableList<Entry> =
-        if (file(c).exists()) parse(file(c).readText()) else mutableListOf()
+    fun load(context: Context): MutableList<Entry> =
+        if (file(context).exists()) parse(file(context).readText()) else mutableListOf()
 
-    fun save(c: Context, list: List<Entry>) = file(c).writeText(toJson(list))
+    fun save(context: Context, list: List<Entry>) = file(context).writeText(toJson(list))
 
     fun toJson(list: List<Entry>): String {
-        val a = JSONArray()
-        list.forEach {
-            a.put(JSONObject().put("name", it.name).put("day", it.day).put("month", it.month)
-                .put("year", it.year ?: 0).put("type", it.type).put("review", it.review))
+        val array = JSONArray()
+        list.forEach { entry ->
+            array.put(
+                JSONObject()
+                    .put("name", entry.name)
+                    .put("day", entry.day)
+                    .put("month", entry.month)
+                    .put("year", entry.year ?: 0)
+                    .put("type", entry.type)
+                    .put("review", entry.review)
+            )
         }
-        return a.toString(1)
+        return array.toString(1)
     }
 
     fun parse(text: String): MutableList<Entry> {
-        val a = JSONArray(text)
-        return MutableList(a.length()) { i ->
-            val o = a.getJSONObject(i)
-            Entry(o.getString("name"), o.getInt("day"), o.getInt("month"),
-                o.optInt("year").takeIf { it > 0 }, o.getString("type"), o.optBoolean("review"))
+        val array = JSONArray(text)
+        return MutableList(array.length()) { index ->
+            val obj = array.getJSONObject(index)
+            Entry(
+                name = obj.getString("name"),
+                day = obj.getInt("day"),
+                month = obj.getInt("month"),
+                year = obj.optInt("year").takeIf { it > 0 },
+                type = obj.getString("type"),
+                review = obj.optBoolean("review")
+            )
         }
     }
 
@@ -49,8 +62,12 @@ object Store {
             val date = fields["DTSTART;VALUE=DATE"] ?: return@mapNotNull null
             val summary = fields["SUMMARY"] ?: return@mapNotNull null
             val type = TYPES.firstOrNull { summary.startsWith(it) } ?: "Occasion"
-            Entry(summary.substringAfter(": "), date.substring(6, 8).toInt(),
-                date.substring(4, 6).toInt(),
-                fields["DESCRIPTION"]?.takeLast(4)?.toIntOrNull(), type)
+            Entry(
+                name = summary.substringAfter(": "),
+                day = date.substring(6, 8).toInt(),
+                month = date.substring(4, 6).toInt(),
+                year = fields["DESCRIPTION"]?.takeLast(4)?.toIntOrNull(),
+                type = type
+            )
         }
 }
