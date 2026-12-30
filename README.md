@@ -4,7 +4,7 @@ A small personal Android app for remembering birthdays, anniversaries and rememb
 
 ## Features
 
-- Daily notification at **00:10**, only on days that have an entry
+- Daily notification at a configurable time (default **00:10**), only on days that have an entry
 - Death anniversaries listed separately as remembrances
 - Add, edit, delete and search entries, with upcoming dates first
 - "Needs review" flag for entries you are unsure about
@@ -38,7 +38,8 @@ A small personal Android app for remembering birthdays, anniversaries and rememb
 | Import            | Adds entries from an `.ics` file made for this app                   |
 | Back up           | Saves all entries to a `.json` file                                  |
 | Restore           | Replaces all entries with those in a backup                          |
-| Test notification | Shows today's notification now (nothing if there are no dates today) |
+| Test notification | Shows today's notification now (or a message if there are no dates) |
+| Time              | Sets the daily notification time                                     |
 | Sound             | Opens the notification settings                                      |
 
 Tap an entry to edit or delete it.
@@ -47,13 +48,7 @@ Tap an entry to edit or delete it.
 
 ## Notification time
 
-The time is set in `schedule()` in `DailyReceiver.kt`:
-
-```kotlin
-var next = LocalDate.now().atTime(0, 10).atZone(ZoneId.systemDefault())
-```
-
-After changing it, run the app again and open it once so the alarm is rescheduled. If the phone uses Bedtime or Do Not Disturb mode at night, the notification may arrive silently.
+Tap **Time** to choose when the daily notification fires (default **00:10**). Changing the time saves it on the device and reschedules the alarm immediately. If the phone uses Bedtime or Do Not Disturb mode at night, the notification may arrive silently.
 
 ## Importing from `.ics`
 

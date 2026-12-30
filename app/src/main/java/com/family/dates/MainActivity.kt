@@ -3,13 +3,16 @@ package com.family.dates
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.TimePickerDialog
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
+import android.text.format.DateFormat
 import android.util.Log
 import android.widget.*
 import org.json.JSONException
@@ -35,7 +38,9 @@ class MainActivity : Activity() {
         all = Store.load(this)
         createChannel(this)
         schedule(this)
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -51,7 +56,13 @@ class MainActivity : Activity() {
         }
         row("Add" to { edit(null) }, "Import" to { pick(IMPORT) },
             "Back up" to { pick(BACKUP) }, "Restore" to { pick(RESTORE) })
-        row("Test notification" to { notifyToday(this) }, "Sound" to { soundSettings() })
+        row(
+            "Test notification" to {
+                if (!notifyToday(this)) toast("No dates today")
+            },
+            "Time" to { pickReminderTime() },
+            "Sound" to { soundSettings() }
+        )
 
         search = EditText(this).apply { hint = "Search name" }
         search.addTextChangedListener(object : TextWatcher {
@@ -88,10 +99,12 @@ class MainActivity : Activity() {
 
     private fun commit() { Store.save(this, all); refresh() }
 
+    private fun Int.dp(): Int = (this * resources.displayMetrics.density).toInt()
+
     private fun edit(entry: Entry?) {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 16, 48, 0)
+            setPadding(20.dp(), 8.dp(), 20.dp(), 0)
         }
         fun field(hintText: String, value: String, number: Boolean = true) = EditText(this).apply {
             hint = hintText
@@ -161,6 +174,21 @@ class MainActivity : Activity() {
     }
 
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+
+    private fun pickReminderTime() {
+        val current = ReminderPrefs.load(this)
+        TimePickerDialog(
+            this,
+            { _, hour, minute ->
+                ReminderPrefs.save(this, hour, minute)
+                schedule(this)
+                toast("Daily reminder set for ${ReminderTime(hour, minute).formatted()}")
+            },
+            current.hour,
+            current.minute,
+            DateFormat.is24HourFormat(this)
+        ).show()
+    }
 
     private fun soundSettings() {
         startActivity(Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
