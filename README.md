@@ -69,6 +69,27 @@ DESCRIPTION:Born 1990
 END:VEVENT
 ```
 
+## Running unit tests
+
+The Gradle wrapper (`gradlew` / `gradlew.bat`) is included at the repository root. Make sure `JAVA_HOME` points to JDK 17–23 (Gradle 8.13 cannot run on JDK 26).
+
+Run all unit tests (debug and release variants):
+
+- macOS / Linux / Git Bash:
+  ```bash
+  ./gradlew clean test
+  ```
+- Windows PowerShell / CMD:
+  ```powershell
+  .\gradlew.bat clean test
+  ```
+
+Generate the JaCoCo coverage report (XML and HTML under `app/build/reports/jacoco/jacocoTestReport/`):
+
+```bash
+./gradlew :app:jacocoTestReport
+```
+
 ## Privacy
 
 Do not commit imported calendar files or backups. They contain other people's names and dates.
