@@ -5,6 +5,7 @@ A small personal Android app for remembering birthdays, anniversaries and rememb
 ## Features
 
 - Daily notification at a configurable time (default **00:10**), only on days that have an entry
+- Feb 29 entries notify on Feb 28 in non-leap years with an advance-reminder note
 - Death anniversaries listed separately as remembrances
 - Add, edit, delete and search entries, with upcoming dates first
 - "Needs review" flag for entries you are unsure about

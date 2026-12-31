@@ -7,7 +7,9 @@ import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.time.LocalDate
 import java.time.MonthDay
+import java.time.Year
 import java.util.UUID
 
 enum class EntryType(val label: String) {
@@ -37,6 +39,30 @@ data class Entry(
 
     fun duplicateKey(): List<Any> =
         listOf(name.trim().lowercase(), day, month, type)
+
+    fun isLeapDay(): Boolean = month == 2 && day == 29
+
+    /** Returns the date this entry is observed in [year] (Feb 28 for Feb 29 entries in non-leap years). */
+    fun observedDateInYear(year: Int): LocalDate =
+        if (isLeapDay() && !Year.isLeap(year.toLong())) {
+            LocalDate.of(year, 2, 28)
+        } else {
+            LocalDate.of(year, month, day)
+        }
+
+    /** Returns the next date on or after [today] when this entry is observed. */
+    fun nextOccurrence(today: LocalDate): LocalDate {
+        val thisYear = observedDateInYear(today.year)
+        return if (!thisYear.isBefore(today)) thisYear else observedDateInYear(today.year + 1)
+    }
+
+    /** Returns true if this entry should trigger a notification on [today]. */
+    fun occursOn(today: LocalDate): Boolean =
+        observedDateInYear(today.year) == today
+
+    /** Returns true when a Feb 29 entry is observed early on Feb 28 in a non-leap year. */
+    fun isObservedEarlyOn(today: LocalDate): Boolean =
+        isLeapDay() && !today.isLeapYear && today.monthValue == 2 && today.dayOfMonth == 28
 }
 
 object Store {
