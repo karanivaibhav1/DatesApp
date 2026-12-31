@@ -89,10 +89,9 @@ class MainActivity : Activity() {
     /** Upcoming dates first. */
     private fun refresh() {
         val now = LocalDate.now()
-        val todayKey = now.monthValue * 100 + now.dayOfMonth
         shown = all.filter {
             it.name.contains(search.text, true) && (!reviewOnly.isChecked || it.review)
-        }.sortedBy { (it.month * 100 + it.day - todayKey + 1300) % 1300 }
+        }.sortedBy { it.nextOccurrence(now) }
         adapter.clear()
         adapter.addAll(shown.map { it.label() })
     }

@@ -123,17 +123,24 @@ fun schedule(context: Context) {
     alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMillis, pendingIntent)
 }
 
-/** Posts today's notification if there are matching entries. Returns true if posted. */
-fun notifyToday(context: Context): Boolean {
-    createChannel(context)
-    val today = LocalDate.now()
-    val entries = Store.load(context).filter {
-        it.day == today.dayOfMonth && it.month == today.monthValue
-    }
-    if (entries.isEmpty()) return false
+/** Formats the notification body for [entries] occurring on [today]. Returns null if none match. */
+internal fun buildNotificationText(entries: List<Entry>, today: LocalDate): String? {
+    val matching = entries.filter { it.occursOn(today) }
+    if (matching.isEmpty()) return null
 
-    val (remember, wish) = entries.partition { it.type == EntryType.REMEMBRANCE }
-    fun line(entry: Entry) = "${entry.name} (${entry.type.label})" +
+    val (remember, wish) = matching.partition { it.type == EntryType.REMEMBRANCE }
+    fun leapDayNote(entry: Entry): String =
+        if (entry.isObservedEarlyOn(today)) {
+            if (entry.type == EntryType.REMEMBRANCE) {
+                " - 29 Feb (not a leap year)"
+            } else {
+                " - 29 Feb (wish in advance, not a leap year)"
+            }
+        } else {
+            ""
+        }
+
+    fun line(entry: Entry) = "${entry.name} (${entry.type.label})${leapDayNote(entry)}" +
         if (entry.review) " - check first" else ""
 
     val sections = buildList {
@@ -141,10 +148,21 @@ fun notifyToday(context: Context): Boolean {
             add(wish.joinToString("\n", transform = ::line))
         }
         if (remember.isNotEmpty()) {
-            add("Remembrance, do not wish:\n" + remember.joinToString("\n") { it.name })
+            add(
+                "Remembrance, do not wish:\n" +
+                    remember.joinToString("\n") { "${it.name}${leapDayNote(it)}" }
+            )
         }
     }
-    val text = sections.joinToString("\n\n")
+    return sections.joinToString("\n\n")
+}
+
+/** Posts today's notification if there are matching entries. Returns true if posted. */
+fun notifyToday(context: Context): Boolean {
+    createChannel(context)
+    val today = LocalDate.now()
+    val entries = Store.load(context).filter { it.occursOn(today) }
+    val text = buildNotificationText(entries, today) ?: return false
 
     val open = PendingIntent.getActivity(
         context,
